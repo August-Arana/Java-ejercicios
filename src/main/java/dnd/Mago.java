@@ -1,6 +1,6 @@
 package dnd;
 
-public class Mago extends Lanzador {
+public class Mago extends Lanzador implements Volador {
 
     private String name;
     private Dado dado = new Dado();
@@ -32,6 +32,10 @@ public class Mago extends Lanzador {
 
     public int lanzarHechizo() {
         return dado.tirar();
+    }
+
+    public int volar(int cantidad){
+        return cantidad * 5;
     }
 
 }
