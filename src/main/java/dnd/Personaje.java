@@ -1,6 +1,6 @@
 package dnd;
 
-public class Personaje {
+public abstract class Personaje {
 
     private String nombre;
     private int hp;
@@ -28,9 +28,7 @@ public class Personaje {
         personajes_creados++;
     }
 
-    public void atacar() {
-        System.out.println("ataca con punios");
-    }
+    public abstract int atacar();
 
     public void presentarse() {
         System.out.println("Hola mi nombre es " + this.nombre);

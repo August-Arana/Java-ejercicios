@@ -10,7 +10,7 @@ public class Main4 {
 //        p1.cubrirAliado(); //                  ----> se ejecutaria la version de ataque de guerrero, para mi esto no se puede hacer. ya que en el "control remoto" de tipo personaje no tengo un boton de cubrir aliado
         ((Guerrero) p1).cubrirAliado(); //     ----> Esto si va a funcionar, porque ahora estoy casteando el tipo de puntero a guerrero y ese puntero si posee acceso al metodo cubrir aliado
         ((Guerrero) p2).cubrirAliado(); //     ----> Esto no va a funcionar, porque ahora estoy apuntando a un mago y el mago no tiene un metodo asi;
-        Guerrero g = new Personaje("x"); //      ----> esto... no lo recuerdo!
+        //Guerrero g = new Personaje("x"); //      ----> esto... no lo recuerdo!
          // todo guerrero es un personaje, pero no todo personaje es un guerrero;
          // dado esto, no se puede hacer esa conversion
     }

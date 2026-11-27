@@ -3,6 +3,7 @@ package dnd;
 public class Picaro extends Personaje {
 
     private Boolean estaEscondido;
+    private Dado dado = new Dado();
 
     public Picaro(String nombre, int hp, int nivel) {
         super(nombre, hp, nivel);
@@ -13,12 +14,12 @@ public class Picaro extends Personaje {
         this.estaEscondido = true;
     }
 
-    @Override 
-    public void atacar() {
+    public int atacar() {
         if (estaEscondido) {
             System.out.println("Ataque furtivo x2!");
+            return dado.tirar() *2;
         } else {
-            super.atacar();
+            return dado.tirar();
         }
     }
 

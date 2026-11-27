@@ -1,6 +1,8 @@
 package dnd;
 
-public class Clerigo {
+public class Clerigo extends Lanzador{
+
+    private Dado dado = new Dado();
 
     public Clerigo() {
     }
@@ -21,4 +23,10 @@ public class Clerigo {
         System.out.println("D");
     }
 
+    public int lanzarHechizo(){
+        return dado.tirar();
+    }
+
+
 }
+

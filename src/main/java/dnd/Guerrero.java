@@ -3,6 +3,7 @@ package dnd;
 public class Guerrero extends Personaje {
 
     private int armadura;
+    private Dado dado = new Dado();
 
     public Guerrero(String nombre, int armadura) {
         super(nombre);
@@ -41,10 +42,9 @@ public class Guerrero extends Personaje {
     public void cubrirAliado() {
     }
 
-    @Override
-    public void atacar() {
-        super.atacar();
-        System.out.println("... y luego con su hacha!");
+    public int atacar() {
+        System.out.println("El guerrero ataca con su hacha!");
+        return dado.tirar();
     }
 
     // - Agregá `@Override` en todos los métodos sobreescritos. 💀 Equivocate a

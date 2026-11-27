@@ -1,36 +1,37 @@
 package dnd;
 
-public class Mago extends Personaje {
+public class Mago extends Lanzador {
 
     private String name;
+    private Dado dado = new Dado();
     private int hp;
     private int mana;
     private String color;
-    private final Familiar cuervo = new Familiar("Volador",10,"Majestic");
-    //private -> desde afuera no se accede
-    //final -> no se puede re asignar
-    //static ->
+    private final Familiar cuervo = new Familiar("Volador", 10, "Majestic");
+    // private -> desde afuera no se accede
+    // final -> no se puede re asignar
+    // static ->
 
     public Mago() {
 
     }
+
     public Mago(String name) {
         super(name);
     }
 
-    @Override 
-    public void atacar(){
-        System.out.println("Lanza un proyectil magico");
-    }
-    
-    public void lanzarHechizo(String hechizo) throws HechizoInvalidoException{
+    public void lanzarHechizo(String hechizo) throws HechizoInvalidoException {
         if (hechizo == null || hechizo.isEmpty()) {
-           throw new HechizoInvalidoException("El hechizo no tiene ningun nombre!!"); 
+            throw new HechizoInvalidoException("El hechizo no tiene ningun nombre!!");
         }
     }
 
-    public void familiarAtaca(){
+    public void familiarAtaca() {
         this.cuervo.atacar();
-    } 
+    }
+
+    public int lanzarHechizo() {
+        return dado.tirar();
+    }
 
 }
