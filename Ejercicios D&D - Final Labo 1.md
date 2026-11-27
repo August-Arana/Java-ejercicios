@@ -233,7 +233,7 @@ Guerrero g = new Personaje("x");   // ¿?
 ## ACTO V: Las trampas de la mazmorra
 *Excepciones.*
 
-##a Ejercicio 18: Excepciones propias del calabozo
+## Ejercicio 18: Excepciones propias del calabozo
 Creá esta jerarquía de excepciones:
 
 ```
