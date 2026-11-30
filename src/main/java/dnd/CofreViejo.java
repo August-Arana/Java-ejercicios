@@ -5,17 +5,17 @@ package dnd;
  */
 public class CofreViejo {
 
-    Arma arma;
+    Object arma;
 
     public CofreViejo() {
     }
 
-    public void guardar(Arma item) {
+    public void guardar(Object item) {
         this.arma = item;
 
     }
 
-    public Arma abrir() {
+    public Object abrir() {
         return arma;
     }
 
