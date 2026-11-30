@@ -8,13 +8,15 @@ Guía de práctica para el final de Laboratorio I. Los Actos I a VII se basan en
 |---|---|---|---|
 | I a VII | Fundamentos: clases, relaciones, constructores, herencia, excepciones, static, abstractas, interfaces, genéricos | `Otras notas, comparar.md` | 1 a 25 |
 | VIII | Igualdad e identidad · composición sobre herencia | `apuntes/00-igualdad-y-composicion.md` | 26 a 31 |
-| IX | Patrones de diseño: Strategy, Template Method, State, Singleton | *próximamente* | |
-| X | Colecciones · `Comparable` y `Comparator` | *próximamente* | |
-| XI | Entrada/salida · serialización | *próximamente* | |
-| XII | JDBC · DAO · diseño en capas | *próximamente* | |
-| XIII | Swing: componentes, layouts, menús, diálogos, JTable | *próximamente* | |
-| XIV | Eventos y arquitectura de una aplicación Swing | *próximamente* | |
-| XV | Threads | *próximamente* | |
+| IX | Patrones de diseño: Strategy, Template Method, State, Singleton | `apuntes/05-patrones-de-diseno.md` | *próximamente* |
+| X | Colecciones · genéricos · `Comparable` y `Comparator` · búsqueda y ordenamiento | `apuntes/07-colecciones.md` | *próximamente* |
+| XI | Entrada/salida · serialización · librerías de E/S y de validación | `apuntes/08-entrada-salida.md` | *próximamente* |
+| XII | JDBC · DAO · diseño en capas · librería de base de datos | `apuntes/09-jdbc-dao-capas.md` | *próximamente* |
+| XIII | Swing: componentes, layouts, menús, diálogos, JTable | `apuntes/10-swing.md` | *próximamente* |
+| XIV | Eventos · arquitectura de una aplicación Swing · reutilización | `apuntes/11-eventos-y-arquitectura-swing.md` | *próximamente* |
+| XV | Threads | `apuntes/12-threads.md` | *próximamente* |
+
+Los apuntes están numerados según la **carpeta de la materia** de donde salen. Ojo: en la materia, los nombres de las carpetas 09 a 12 no coinciden con su contenido (la 09 es base de datos, la 10 es Swing, la 11 es eventos y arquitectura Swing, y la 12 es threads).
 | 🐉 | Jefe Final: integra toda la materia | | |
 
 ## Cómo usar esta guía
