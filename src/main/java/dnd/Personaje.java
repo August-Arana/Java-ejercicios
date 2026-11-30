@@ -3,6 +3,7 @@ package dnd;
 public abstract class Personaje {
 
     private String nombre;
+    private FormaDeAtacar estilo;
     private int hp;
     private int nivel;
     private int experiencia;
@@ -14,21 +15,25 @@ public abstract class Personaje {
 
     public Personaje() {
         personajes_creados++;
+        this.estilo = new AtaqueDesarmado();
     }
 
     public Personaje(String nombre) {
+        this();
         this.nombre = nombre;
         personajes_creados++;
     }
 
     public Personaje(String nombre, int hp, int nivel) {
+        this();
         this.nombre = nombre;
         this.hp = hp;
         this.nivel = nivel;
-        personajes_creados++;
     }
 
-    public abstract int atacar();
+    public int atacar() {
+        return this.estilo.atacar();
+    };
 
     public void presentarse() {
         System.out.println("Hola mi nombre es " + this.nombre);
@@ -45,10 +50,12 @@ public abstract class Personaje {
     public void ganarExperiencia(int xp) {
         // Al revés: desde `ganarExperiencia(int xp)`, un método de instancia, usá
         // `multiplicadorExperiencia`. ¿Por qué esto sí funciona?
-        this.experiencia = this.experiencia + (int)(xp * multiplicadorExperiencia);
-        // no se porque funciona, pero se que funciona porque las instancias de una clase pueden leer variables estaticas de la clase, es decir, pueden 
-        // tomar valores de referencia de la clase desde la cual fueron instanciadas, porque? no lo se, pero se que funciona y se puede hacer.
-        
+        this.experiencia = this.experiencia + (int) (xp * multiplicadorExperiencia);
+        // no se porque funciona, pero se que funciona porque las instancias de una
+        // clase pueden leer variables estaticas de la clase, es decir, pueden
+        // tomar valores de referencia de la clase desde la cual fueron instanciadas,
+        // porque? no lo se, pero se que funciona y se puede hacer.
+
     }
 
     public static int getPersonajesCreados() {
@@ -59,7 +66,7 @@ public abstract class Personaje {
         // pertenece a la clase, no a instancias de clase.
         // entonces, llamar a metodos que son de instancias del objeto no se puede hacer
         // directamente
-        // en un ambiente estatico no existe this, 
+        // en un ambiente estatico no existe this,
     }
 
     public static void setMultiplicadorExperiencia(double multiplicadorExperiencia) {
@@ -70,7 +77,14 @@ public abstract class Personaje {
         return multiplicadorExperiencia;
     }
 
-    // 📜 ¿Por qué no se recomienda `thorin.multiplicadorExperiencia` aunque compile?
-    // porque un objeto particular, una instancia particular, esta accediendo a un dato que es de la clase, (es todo lo que se, no se mas que esto)
-    // 
+    // 📜 ¿Por qué no se recomienda `thorin.multiplicadorExperiencia` aunque
+    // compile?
+    // porque un objeto particular, una instancia particular, esta accediendo a un
+    // dato que es de la clase, (es todo lo que se, no se mas que esto)
+    //
+    //
+    public void setEstilo(FormaDeAtacar estiloCombate) {
+        this.estilo = estiloCombate;
+    }
+
 }

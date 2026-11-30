@@ -42,11 +42,6 @@ public class Guerrero extends Personaje {
     public void cubrirAliado() {
     }
 
-    public int atacar() {
-        System.out.println("El guerrero ataca con su hacha!");
-        return dado.tirar();
-    }
-
     // - Agregá `@Override` en todos los métodos sobreescritos. 💀 Equivocate a
     // propósito en el nombre (`atacr()`) con y sin `@Override`. ¿Qué te aporta la
     // anotación?
