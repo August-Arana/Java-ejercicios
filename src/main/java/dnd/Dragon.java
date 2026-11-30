@@ -13,6 +13,7 @@ public class Dragon extends Monstruo implements Volador, Lanzahechizos {
     }
 
     public int volar(int velocidad) {
+        System.out.println("El dragon empiza a letear, es muy rapido!");
         return velocidad * 10;
     }
 

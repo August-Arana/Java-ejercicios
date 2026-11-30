@@ -35,6 +35,8 @@ public class Mago extends Lanzador implements Volador {
     }
 
     public int volar(int cantidad){
+        System.out.println("El mago sale volando!");
+
         return cantidad * 5;
     }
 
