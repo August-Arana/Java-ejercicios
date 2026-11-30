@@ -17,6 +17,7 @@ public class Arma {
     }
 
     public int getDanio(){
+        System.out.println("El danio es de " + this.danio);
         return this.danio;
     }
 
