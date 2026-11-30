@@ -7,6 +7,7 @@ public abstract class Personaje {
     private int hp;
     private int nivel;
     private int experiencia;
+    private EstategiaDeTirada estrategia;
     public static final int NIVEL_MAXIMO = 20;
     // no se puede modificar! es un atributo de clase y encima es final
     // cannot assign a value to final variable nivel_maximo
@@ -15,6 +16,7 @@ public abstract class Personaje {
 
     public Personaje() {
         personajes_creados++;
+        this.estrategia = new TiradaNomral(); 
         this.estilo = new AtaqueDesarmado();
     }
 
@@ -87,4 +89,12 @@ public abstract class Personaje {
         this.estilo = estiloCombate;
     }
 
+    public void setEstrategia(EstategiaDeTirada estrat){
+        this.estrategia = estrat;
+
+    }
+    
+    public int tirarEstrategia(Dado dado){
+       return estrategia.tirar(dado);
+    }
 }
