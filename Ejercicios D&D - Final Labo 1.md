@@ -474,7 +474,7 @@ El DM lleva un registro de botín **sin repetidos**: `Set<Item> botin = new Hash
 - 💀 **Simetría**: `ArmaMagica extends Arma` con `bonus` y un `equals` con `instanceof`. Compará `espada.equals(espadaMagica)` con `espadaMagica.equals(espada)`. 📜 ¿Por qué la receta usa `getClass()`?
 
 ### Ejercicio 29: El Dracolich (el ornitorrinco de la mazmorra)
-📖 [Caso Zoo virtual](apuntes/00-igualdad-y-composicion.md#caso-zoo-virtual-cuando-la-jerarquía-no-alcanza) · [Intento 3: interfaces](apuntes/00-igualdad-y-composicion.md#intento-3-interfaces)
+📖 [Caso Zoo virtual](apuntes/00-igualdad-y-composicion.md#caso-zoo-virtual-cuando-la-jerarquía-no-alcanza) · [Intento 3: interfaces](apuntes/00-igualdad-y-composicion.md#intento-3-interfaces) · [instanceof por especie vs. por interfaz](apuntes/00b-instanceof-por-especie-vs-por-interfaz.md)
 
 Hay **bestias** (`Lobo`, `Dragon` y `Grifo`) y **no-muertos** (`Esqueleto` y `Zombi`, que tienen `resucitar()` y `quemarseAlSol()`). El **Dracolich** es un dragón no-muerto: necesita las dos cosas.
 
