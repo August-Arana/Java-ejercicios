@@ -1,6 +1,21 @@
 # Ejercicios Java OOP: La Campaña de la Mazmorra
 
-Guía de práctica basada en **"Otras notas, comparar.md"**. Son 25 ejercicios en 7 actos, más un proyecto final que integra todo.
+Guía de práctica para el final de Laboratorio I. Los Actos I a VII se basan en **"Otras notas, comparar.md"**. Desde el Acto VIII, cada acto tiene su propio apunte en la carpeta `apuntes/`: **leé el apunte antes de arrancar el acto**.
+
+## Mapa de la campaña
+
+| Acto | Tema | Apunte | Ejercicios |
+|---|---|---|---|
+| I a VII | Fundamentos: clases, relaciones, constructores, herencia, excepciones, static, abstractas, interfaces, genéricos | `Otras notas, comparar.md` | 1 a 25 |
+| VIII | Igualdad e identidad · composición sobre herencia | `apuntes/00-igualdad-y-composicion.md` | 26 a 31 |
+| IX | Patrones de diseño: Strategy, Template Method, State, Singleton | *próximamente* | |
+| X | Colecciones · `Comparable` y `Comparator` | *próximamente* | |
+| XI | Entrada/salida · serialización | *próximamente* | |
+| XII | JDBC · DAO · diseño en capas | *próximamente* | |
+| XIII | Swing: componentes, layouts, menús, diálogos, JTable | *próximamente* | |
+| XIV | Eventos y arquitectura de una aplicación Swing | *próximamente* | |
+| XV | Threads | *próximamente* | |
+| 🐉 | Jefe Final: integra toda la materia | | |
 
 ## Cómo usar esta guía
 
@@ -337,7 +352,130 @@ Creá `Cofre<T>` con `guardar(T item)`, `T abrir()` y `boolean estaVacio()`.
 
 ---
 
+## ACTO VIII: El espejo y el arsenal
+*Igualdad e identidad, `equals` y `hashCode`, el caso Zoo virtual y composición sobre herencia.*
+📖 **Apunte**: `apuntes/00-igualdad-y-composicion.md`
+
+Hacé los mains de este acto en `Main8`, `Main9`, etc.
+
+### Ejercicio 26: Los gemelos de la armería 🎲
+Antes de tocar nada, en un `main` nuevo:
+```java
+Item antorcha1 = new Item("Antorcha", 1, 0.5f);
+Item antorcha2 = new Item("Antorcha", 1, 0.5f);
+Item antorcha3 = antorcha1;
+```
+- 🎲 Predecí `true` o `false` para `antorcha1 == antorcha2`, `antorcha1 == antorcha3`, `antorcha1.equals(antorcha2)` y `antorcha1.equals(antorcha3)`. ¿Cuántos objetos `Item` hay en memoria?
+- 🎲 Tu `Mochila.removeItem()` usa `items.indexOf(item)`. Guardá `antorcha1` en una mochila y después hacé `mochila.removeItem(new Item("Antorcha", 1, 0.5f))`. ¿Se saca la antorcha? Predecí, ejecutá `listarItems()` y explicá qué método llama `indexOf()` por dentro.
+- 📜 **Decisión de negocio**: en tu juego, ¿cuándo son iguales dos `Item`? ¿Dos antorchas con distinto `valor` son la misma? ¿Y una "Antorcha" de peso 1 y otra de peso 2? Elegí un criterio y justificalo en un comentario arriba del `equals()`.
+- Implementá `equals()` en `Item` **a mano**, siguiendo los 4 pasos de la receta del apunte (identidad, `null` y clase, casteo y atributos). Volvé a correr las predicciones y la mochila.
+- 🎲 Strings:
+  ```java
+  String a = "Excalibur";
+  String b = "Excalibur";
+  String c = new String("Excalibur");
+  ```
+  Predecí `a == b`, `a == c` y `a.equals(c)`.
+- 💀 Cambiá a propósito tu `equals()` para que compare `nombre` con `==`. Encontrá un caso en el que dos items con el mismo nombre den `false`. (Pista: usá `new String(...)` para armar el nombre.) Después dejalo bien.
+
+### Ejercicio 27: El impostor de la forja 💀
+En `Arma`, escribí este equals **sin** `@Override`:
+```java
+public boolean equals(Arma otra) {
+    return this.tipo.equals(otra.tipo) && this.danio == otra.danio;
+}
+```
+- 🎲 Con `Arma a1 = new Arma("Hacha", 8)`, `Arma a2 = new Arma("Hacha", 8)` y `Object o = a2`, predecí `a1.equals(a2)` y `a1.equals(o)`. Son el mismo objeto: ¿por qué dan distinto?
+- 🎲 Armá un `List<Arma> armero` con `a1` adentro. Predecí `armero.contains(new Arma("Hacha", 8))`.
+- Agregale `@Override` arriba del método y leé el error del compilador.
+- 📜 Explicá lo que pasó con las palabras **firma**, **sobrecarga** y **sobreescritura**. ¿En qué momento se elige cuál de los dos `equals` se ejecuta? (Conectalo con el Ejercicio 13 y con la corrección 1 de tus notas.)
+- Arreglalo: `equals(Object)` con la receta completa y `@Override`.
+
+### Ejercicio 28: El registro del botín
+El DM lleva un registro de botín **sin repetidos**: `Set<Item> botin = new HashSet<>();`
+- 🎲 Con `equals()` hecho pero **sin** `hashCode()`, agregá dos antorchas iguales. Predecí `botin.size()`.
+- Implementá `hashCode()` **a mano** con el 31, usando exactamente los mismos atributos que tu `equals()`. (Ojo: `valor` es `float`; podés usar `Float.hashCode(valor)`.) Volvé a medir el `size()`.
+- 💀 **Regla rota**: hacé que tu `hashCode()` use un atributo que el `equals()` **no** usa. Encontrá dos items iguales según `equals()` con distinto hash. ¿Qué regla se rompió? ¿Qué hace el `HashSet`? Después dejalo bien.
+- 💀 **La llave que cambia**: agregale a `Item` un `setNombre()` ("el herrero le graba un nombre nuevo"). Guardá un item en el `HashSet`, cambiale el nombre y preguntá `botin.contains(eseMismoItem)`. 🎲 Predecí. Explicalo con los cajones del apunte. 📜 ¿Qué conclusión sacás sobre los atributos que conviene usar en `equals()` y `hashCode()`?
+- Escribí `static void verificarContrato(Object a, Object b, Object c)`, que imprima si se cumplen la reflexividad, la simetría, la transitividad, `a.equals(null) == false` y "si `a.equals(b)`, entonces tienen el mismo hash". Probalo con tus items.
+- **Extra**: reescribí `equals()` y `hashCode()` con `Objects.equals(...)` y `Objects.hash(...)`. Comparalo con tu versión a mano.
+- **Extra 💀 (simetría)**: hacé `ArmaMagica extends Arma` con un `int bonus`. En `Arma`, cambiá el chequeo de `getClass()` por `if (!(o instanceof Arma)) return false;`. En `ArmaMagica`, sobreescribí `equals()` para que también compare el `bonus`. Con `espada = new Arma("Espada", 8)` y `espadaMagica = new ArmaMagica("Espada", 8, 2)`, compará `espada.equals(espadaMagica)` con `espadaMagica.equals(espada)`. ¿Qué regla se rompió? 📜 ¿Por qué la receta del IDE usa `getClass()`?
+
+### Ejercicio 29: El Dracolich (el ornitorrinco de la mazmorra)
+El bestiario crece. Hay **bestias**: `Lobo`, y tu `Dragon` y tu `Grifo`. Comen, cazan y tienen crías. Y hay **no-muertos**: `Esqueleto` y `Zombi`. Vuelven a levantarse con `resucitar()` y el sol los daña con `quemarseAlSol()`, que devuelve el daño recibido.
+
+Entonces aparece el **Dracolich**, un dragón no-muerto: vuela, lanza aliento de fuego y caza como un dragón, pero también resucita y se quema al sol.
+
+1. **Intento 1, subir el método**: poné `resucitar()` y `quemarseAlSol()` en `Monstruo`. ¿Cuántas implementaciones vacías (o que tiran excepción) tuviste que escribir? 📜 Citá la frase del apunte sobre las operaciones que no hacen nada.
+2. **Intento 2, instanceof por especie**: volvé atrás. Escribí `static int amanecer(Monstruo[] horda)`, que devuelva el daño total que causa el sol, preguntando `instanceof Esqueleto`, `instanceof Zombi` e `instanceof Dracolich`. Ahora agregá un `Vampiro`. ¿Cuántos lugares del código tuviste que tocar?
+3. **Intento 3, interfaces**: creá la interfaz `NoMuerto` con `resucitar()` y `quemarseAlSol()`. Implementala así:
+   - `Esqueleto` y `Zombi` extienden `Monstruo` e implementan `NoMuerto`.
+   - `Dracolich extends Dragon implements NoMuerto`. Fijate todo lo que hereda gratis de `Dragon`, incluidos `Volador` y `Lanzahechizos`.
+   - Reescribí `amanecer()` con un solo `instanceof NoMuerto`. Agregá el `Vampiro`: ¿tocaste `amanecer()`?
+- 🎲 `Monstruo m = new Dracolich();` ¿Compila `m.volar(10)`? ¿Y `((Volador) m).volar(10)`? ¿Y `((NoMuerto) m).resucitar()`?
+- 📜 El apunte dice que esta solución "no es la ideal". ¿Qué le sigue faltando? Leé el requisito 9 del Jefe Final: ¿cómo se resolvería `amanecer()` sin `instanceof`?
+- 📜 **Debate**: alguien propone poner en `Monstruo` un método concreto `int reaccionarAlSol()` que devuelve 0, y que solo lo sobreescriban los no-muertos. ¿Eso es una "implementación vacía" de las que critica el apunte, o es un comportamiento legítimo ("al lobo el sol no le hace nada")? Argumentá las dos posturas y elegí una.
+
+### Ejercicio 30: El arsenal intercambiable (composición sobre herencia)
+Es la "Batalla del futuro" del apunte, en versión mazmorra.
+
+**Parte A: la familia de formas de atacar**
+- Creá la interfaz `FormaDeAtacar` con `int atacar()`, que devuelve el daño.
+- Implementala en:
+  - `AtaqueConArma`: **tiene** un `Arma` (recibida por constructor) y un `Dado`. El daño es `arma.getDanio()` más una tirada.
+  - `AtaqueDesarmado`: una tirada de dado chica.
+  - `AtaqueConHechizo`: un daño alto fijo más una tirada.
+- Refactor de `Personaje`:
+  - Agregá `private FormaDeAtacar formaDeAtacar` y `setFormaDeAtacar(...)`.
+  - `atacar()` deja de ser abstracto: pasa a ser **concreto** y **delega** en `formaDeAtacar.atacar()`.
+  - `Guerrero` ya no sobreescribe `atacar()`: en su constructor elige su forma por defecto (`AtaqueConArma` con un hacha).
+- 📜 En el Acto VII hiciste `atacar()` abstracto a propósito. ¿Qué se gana y qué se pierde con este cambio? ¿Sigue teniendo sentido que `Personaje` sea abstracta?
+- 📜 El `Picaro` duplica el daño si está escondido. ¿Ese ataque furtivo es una **forma de atacar** distinta o un **estado** del pícaro? Dejá tu respuesta escrita: la vamos a retomar con el patrón State en el Acto IX.
+
+**Parte B: cambiar el comportamiento en runtime**
+
+En un `main`, Thorin pelea varios turnos:
+- Turno 1: ataca con su hacha.
+- Turno 2: se le rompe el hacha, así que pasa a `AtaqueDesarmado` (**sin** crear un `Guerrero` nuevo).
+- Turno 3: levanta una varita del suelo y pasa a `AtaqueConHechizo`. Un guerrero que lanza hechizos, sin ninguna subclase nueva.
+- 📜 ¿Cuántas subclases de `Guerrero` hubieras necesitado para cubrir esas 3 formas con herencia? ¿Y si además pudiera moverse caminando o volando?
+
+**Parte C: la segunda familia de comportamientos**
+- Creá la interfaz `FormaDeMoverse` con `int moverse(int metros)`, e implementala en `Caminar` y en `VolarConPocion`.
+- Hacé que `PocionDeVuelo` tenga un método `beber(Personaje p)` que le cambie la forma de moverse a `VolarConPocion`.
+- 📜 En el Ejercicio 24 hiciste la interfaz `Volador`, y acá hiciste una forma de moverse que se puede cambiar. ¿Qué dice cada diseño? ¿Un `Guerrero` que toma la poción puede pasar a ser `Volador`? ¿Cuándo usarías cada uno?
+
+**Parte D: estrategias compartidas** 🎲
+- Creá **un solo** `AtaqueConArma` con una espada y asignáselo a dos personajes. Después, el herrero mejora la espada con `setDanio(15)`. Predecí el daño de cada personaje en el siguiente ataque.
+- 📜 La relación entre `Personaje` y su `FormaDeAtacar`, ¿es agregación o composición? ¿Depende de quién crea la estrategia? (Repasá los Ejercicios 8 y 9.)
+
+**Extra**: creá `AtaqueFurioso implements FormaDeAtacar`, que **recibe otra `FormaDeAtacar`** en el constructor y duplica su daño. Así, una "poción de furia" puede envolver la forma actual del personaje, sea cual sea.
+
+### Ejercicio 31: Auditoría del DM (revisá tu propio código) 📜
+Antes de seguir, el DM audita la campaña con lo que aprendiste en este acto:
+- 🎲 **Atributos duplicados**: `Mago` declara `name`, `hp` y `mana`, pero `Lanzador` y `Personaje` también tienen atributos con esos nombres o parecidos. Si un método de `Mago` hace `this.mana = 50`, ¿qué `mana` lee `Lanzador.atacar()`? Predecí, comprobalo y arreglalo. 📜 ¿Por qué esto es un problema de diseño y no solo de prolijidad?
+- **El instanceof que quedó**: tu `Personaje.ordenarDefensa()` pregunta `instanceof Guerrero`. Proponé **dos** diseños que lo eliminen (por ejemplo, una interfaz o un método en el contrato de `Personaje`), elegí uno, justificalo e implementalo.
+- **Herencia o composición**: completá esta tabla con tu código actual.
+
+  | Relación | ¿Herencia, interfaz o composición? | ¿Es la correcta? ¿Por qué? |
+  |---|---|---|
+  | `Mago` y `Familiar` | | |
+  | `Personaje` y `Dado` | | |
+  | `Personaje` y `FormaDeAtacar` | | |
+  | `Dragon` y `Monstruo` | | |
+  | `Dracolich` y `Dragon` | | |
+  | `PocionDeVuelo` e `Item` | | |
+  | `Mochila` e `Item` | | |
+
+- **La prueba del Paladín**: un `Paladin` ataca con espada y además puede curar aliados. Con tu diseño actual, listá qué clases tenés que **crear** y cuáles tenés que **modificar**. Si tenés que modificar más de una, revisá qué principio de diseño no se está cumpliendo.
+
+> **Checkpoint Acto VIII**: igualdad vs identidad · `==` vs `equals()` · qué hace el `equals` de `Object` · receta de `equals` · por qué `equals(MiClase)` es una trampa · reglas de `equals` y `hashCode` · qué se rompe en un `HashSet` sin `hashCode` · caso Zoo virtual (ornitorrinco) · desventajas de la herencia · los 3 principios de diseño · composición sobre herencia y cambio de comportamiento en runtime.
+
+---
+
 ## 🐉 JEFE FINAL: El combate por turnos
+
+> ⚠️ **Versión provisoria.** Este Jefe Final solo cubre hasta el Acto VII. Cuando terminemos el Acto XV, se reemplaza por un desafío que integre toda la materia: colecciones, archivos, base de datos con DAO, Swing y threads.
 
 Un mini juego de consola que usa **todo** lo anterior. Requisitos:
 
