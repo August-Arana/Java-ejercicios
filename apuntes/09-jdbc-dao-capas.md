@@ -59,6 +59,29 @@ URLs de conexión típicas de H2:
 
 ---
 
+## Analogía: una llamada telefónica
+
+Hablar con la base es como hacer una llamada:
+
+```
+Tu programa ──── driver H2 ──── archivo datos/mazmorra.mv.db
+  (Java)        (el .jar)         (la base de datos)
+```
+
+| Pieza de JDBC | En la llamada | Qué hace |
+|---|---|---|
+| `Class.forName("org.h2.Driver")` | Tener la compañía de teléfono | Carga el driver, que es el que sabe hablar con H2 |
+| `"jdbc:h2:./datos/mazmorra"` | El número | Indica a qué base conectarse |
+| `DriverManager.getConnection(...)` | Marcar | Abre la conexión y te la devuelve |
+| `Connection` | La llamada en curso | El canal abierto con la base |
+| `Statement` / `PreparedStatement` | Lo que decís | El SQL que mandás |
+| `ResultSet` | Lo que te responden | Las filas que vuelven de un `SELECT` |
+| `close()` | Cortar | Libera la conexión |
+
+Los 4 pasos de abajo son exactamente eso: **conseguir compañía, marcar, hablar y cortar**.
+
+---
+
 ## Los 4 pasos de siempre
 
 Cada vez que hablás con la base, se repiten los mismos pasos:
@@ -442,6 +465,24 @@ public class ConexionDB {
 ```
 
 Así, los datos de conexión están en **un solo lugar**. Para cambiar de base, se toca **una clase**.
+
+### `ConexionDB` es la operadora: marca y te pasa la llamada
+
+Siguiendo la [analogía del teléfono](#analogía-una-llamada-telefónica), `ConexionDB` es una **operadora**: marca y te pasa el tubo. Los 4 pasos se reparten así:
+- **`ConexionDB.conectar()`** hace los pasos 1 y 2 (driver y conexión) y **devuelve** la `Connection` abierta.
+- **Quien la usa** (un `main`, y después el DAO) hace los pasos 3 y 4: ejecuta el SQL y **cierra**.
+
+> ⚠️ **Error típico**: copiar el ejemplo de "Los 4 pasos" entero adentro de `conectar()`, con el `close()` en el `finally`. Así la operadora marca, **corta**, y después te pasa el tubo: recibís una conexión **ya cerrada**. **Quien usa la conexión es quien la cierra.** Y el `CREATE TABLE` tampoco va en `conectar()`: eso ya es hablar, no marcar.
+
+¿Por qué los `catch` de `conectar()` **tiran** una excepción en vez de quedar vacíos? Porque el método promete devolver una `Connection`. Si algo falla, no hay conexión que devolver, y Java no te deja terminar el método sin cumplir: o devolvés algo o tirás una excepción. Con el `catch` vacío **no compila** (*missing return statement*).
+
+Para usarla, lo más cómodo es [try-with-resources](08-entrada-salida.md#try-with-resources-java-7), que cierra solo al terminar (aunque haya un error):
+
+```java
+try (Connection conexion = ConexionDB.getInstance().conectar()) {
+    // paso 3: usás la conexion
+}   // paso 4: Java llama a conexion.close() automáticamente
+```
 
 ---
 
