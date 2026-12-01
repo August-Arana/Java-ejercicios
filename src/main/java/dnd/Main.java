@@ -1,63 +1,92 @@
 package dnd;
 
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Iterator;
+
 /**
  * Main
  */
+
 public class Main {
 
     public static void main(String[] args) {
-        Guerrero Thorin = new Guerrero("Thorin", 14);
-        TiradaConVentaja bendicion = new TiradaConVentaja();
-        TiradaConDesventaja maldicion = new TiradaConDesventaja();
-        Dado dad = new Dado();
+        List<Personaje> grupo = new LinkedList<>();
 
-        for (int i = 0; i < 10; i++) {
-            int resultado = Thorin.tirarEstrategia(dad);
-            System.out.println("Thorin saco " + resultado + " en esta tirada");
+        Personaje guerrero = new Guerrero("Thorin", 100, 5, 15);
+        Personaje mago = new Mago("Gandalf");
+        Personaje picaro = new Picaro("Garrett", 70, 4);
+        Personaje clerigo = new Clerigo();
 
-        }
+        grupo.add(guerrero);
+        grupo.add(mago);
+        grupo.add(picaro);
+        grupo.add(clerigo);
 
-        System.out.println("Thorin recibe una bendicion");
+        Map<String, Monstruo> bestiario = new HashMap<>();
+        Monstruo goblien = new Goblin();
+        bestiario.put("Goblin", goblien);
+        bestiario.put("Goblin", goblien);
+        int tamano = bestiario.size();
+        System.out.println(tamano); // para mi imprime 1
 
-        Thorin.setEstrategia(bendicion);
+        System.out.println(bestiario.keySet()); // solo devuelve goblin
 
-        for (int i = 0; i < 10; i++) {
-            int resultado = Thorin.tirarEstrategia(dad);
-            System.out.println("Thorin saco " + resultado + " en esta tirada");
+        List<Monstruo> monstruos = new LinkedList<>();
 
-        }
+        monstruos.add(new Esqueleto());
+        monstruos.add(new Zombi());
+        monstruos.add(new Vampiro());
+        monstruos.add(new Goblin());
+        monstruos.add(new Dragon());
 
-        Thorin.setEstrategia(maldicion);
-        for (int i = 0; i < 10; i++) {
-            int resultado = Thorin.tirarEstrategia(dad);
-            System.out.println("Thorin saco " + resultado + " en esta tirada");
-
-        }
-        // - 📜 **Pregunta corta**: en este ejercicio, ¿quién es el **contexto**, quién
-        // es la **estrategia** y quiénes son las **estrategias concretas**? Escribí el
-        // enunciado del patrón.
-        // el contexto, entiendo, es el personaje en si mismo, si esta bendito, maldito
-        // o normal, la estrategia y las estrategias concretas... no lo se!
+        // es una linked list! esto no sirve:
+        // for (Monstruo monstruo : monstruos) {
+        // if (monstruo instanceof NoMuerto) {
+        // monstruos.remove(monstruo);
         //
-        // contexto ---> clase que tiene una estrategia y le delega el trabajo a esa
-        // estrategia
-        // estrategia ---> la interfaz comun, el contrato que cumplen las variantes
-        // concretas ---> cada implementacion del algoritmo
-        // ┌───────────────┬──────────────────────────────┬────────────────────────────┐
-        // │ Rol │ Qué es │ En tu código │
-        // ├───────────────┼──────────────────────────────┼────────────────────────────┤
-        // │ │ La clase que tiene una │ │
-        // │ Contexto │ estrategia y le delega el │ Personaje (y por herencia │
-        // │ │ trabajo. No sabe cuál le │ Guerrero/Thorin) │
-        // │ │ tocó. │ │
-        // ├───────────────┼──────────────────────────────┼────────────────────────────┤
-        // │ │ La interfaz común, el │ EstategiaDeTirada, con int │
-        // │ Estrategia │ contrato que cumplen todas │ tirar(Dado) │
-        // │ │ las variantes │ │
-        // ├───────────────┼──────────────────────────────┼────────────────────────────┤
-        // │ Estrategias │ Cada implementación del │ TiradaNomral, │
-        // │ concretas │ algoritmo │ TiradaConVentaja, │
-        // │ │ │ TiradaConDesventaja │
-        // └───────────────┴──────────────────────────────┴────────────────────────────┘
+        // }
+        //
+        // }
+
+        Iterator<Monstruo> it = monstruos.iterator();
+        while (it.hasNext()) {
+            Monstruo monstruo = it.next();
+            if (monstruo instanceof NoMuerto) {
+                it.remove();
+            }
+
+        }
     }
+
+    // 1. ¿Por qué `List<X> l = new ArrayList<>()` y no `ArrayList<X> l`? →
+    // usas l con una interfaz concreta y creas con clase concreta, asi el resto de
+    // codigo trabaja contra list.
+    // aca tenes polimorfismo en el sentido de que programas contra el contrado de
+    // la variable l
+    // es decir la interfaz de List
+    //
+    // sin importar la implementacion concreta, en este caso el arrayList;
+    //
+    // 2. ¿Cuándo `List`, cuándo `Set` y cuándo `Map`? ¿`Map` es una `Collection`? →
+    // map no es una collection! guarda pares y no elementos sueltos, no encaja en
+    // esa interfaz.
+    //
+    // list -> objetos ordenados, acceso por posicion
+    // set -> sin repetir
+    //
+    // 3. ¿Por qué falla el for-each al borrar y el `Iterator` no?
+    // porque el for each no conoce la posicion usa un iteratos por abajo, si removes algo, no le avisa al iterador y en la siguiente iteracion, no funciona 
+    //
+    // 4. **Genéricos (40)**: ¿qué significa `<T extends Combatiente>`? ¿Por qué una
+    // `List<Guerrero>` no es una `List<Personaje>`?
+    // T es cualquier tipo que sea combatiente o hijo de el, podes llamar a los metodos de combatiente
+    //
+    // 5. `Comparable` contra `Comparator`: ¿qué devuelve `compareTo`? →
+    //
+    // 6. **Búsqueda (42)**: ¿qué requisito tiene la búsqueda binaria y por qué es
+    // O(log n)? → [Búsqueda
+    // binaria](apuntes/07-colecciones.md#búsqueda-binaria-olog-n)
 }
