@@ -5,3 +5,6 @@ target/
 .classpath
 .project
 .settings/
+
+# Base H2 local (se regenera al ejecutar)
+datos/

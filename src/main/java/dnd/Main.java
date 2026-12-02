@@ -1,92 +1,117 @@
 package dnd;
 
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Iterator;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 /**
  * Main
  */
-
 public class Main {
 
     public static void main(String[] args) {
-        List<Personaje> grupo = new LinkedList<>();
+        Connection conexion = null;
 
-        Personaje guerrero = new Guerrero("Thorin", 100, 5, 15);
-        Personaje mago = new Mago("Gandalf");
-        Personaje picaro = new Picaro("Garrett", 70, 4);
-        Personaje clerigo = new Clerigo();
+        ConexionDB baseClase = ConexionDB.getInstance();
 
-        grupo.add(guerrero);
-        grupo.add(mago);
-        grupo.add(picaro);
-        grupo.add(clerigo);
+        try {
+            conexion = baseClase.conectar();
+            System.out.println("Conectado!!");
 
-        Map<String, Monstruo> bestiario = new HashMap<>();
-        Monstruo goblien = new Goblin();
-        bestiario.put("Goblin", goblien);
-        bestiario.put("Goblin", goblien);
-        int tamano = bestiario.size();
-        System.out.println(tamano); // para mi imprime 1
+            // CREATE TABLE
+            Statement sentencia = conexion.createStatement();
 
-        System.out.println(bestiario.keySet()); // solo devuelve goblin
+            // borro lo de antes
+            sentencia.executeUpdate("DROP TABLE PERSONAJE");
 
-        List<Monstruo> monstruos = new LinkedList<>();
+            // creo la tabla
+            sentencia.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS PERSONAJE (ID INT PRIMARY KEY, NOMBRE VARCHAR(50), CLASE VARCHAR(20), NIVEL INT, HP INT, ORO INT)");
 
-        monstruos.add(new Esqueleto());
-        monstruos.add(new Zombi());
-        monstruos.add(new Vampiro());
-        monstruos.add(new Goblin());
-        monstruos.add(new Dragon());
+            // INSERT
+            String sql = "INSERT INTO PERSONAJE (ID, NOMBRE, CLASE, NIVEL, HP, ORO) VALUES (?, ?, ?, ?, ?, ?)";
 
-        // es una linked list! esto no sirve:
-        // for (Monstruo monstruo : monstruos) {
-        // if (monstruo instanceof NoMuerto) {
-        // monstruos.remove(monstruo);
-        //
-        // }
-        //
-        // }
+            PreparedStatement insert = conexion.prepareStatement(sql);
+            insert.setInt(1, 1);
+            insert.setString(2, "Legolas");
+            insert.setString(3, "Arquero");
+            insert.setInt(4, 5);
+            insert.setInt(5, 50);
+            insert.setInt(6, 50);
 
-        Iterator<Monstruo> it = monstruos.iterator();
-        while (it.hasNext()) {
-            Monstruo monstruo = it.next();
-            if (monstruo instanceof NoMuerto) {
-                it.remove();
+            int filas = insert.executeUpdate();
+
+            insert.setInt(1, 2);
+            insert.setString(2, "Gimli");
+            insert.setString(3, "Guerrero");
+            insert.setInt(4, 5);
+            insert.setInt(5, 50);
+            insert.setInt(6, 50);
+
+            int filas2 = insert.executeUpdate();
+
+            insert.setInt(1, 3);
+            insert.setString(2, "Aragorn");
+            insert.setString(3, "Montaraz");
+            insert.setInt(4, 5);
+            insert.setInt(5, 50);
+            insert.setInt(6, 50);
+
+            int filas3 = insert.executeUpdate();
+
+            System.out.println(filas);
+            System.out.println(filas2);
+            System.out.println(filas3);
+
+            List<Personaje> personajes = new ArrayList<>();
+            ResultSet resultado = insert.executeQuery("Select NIVEL, NOMBRE, HP FROM PERSONAJE");
+
+            while (resultado.next()) {
+                int nivel = resultado.getInt("nivel");
+                String nombre = resultado.getString("NOMBRE");
+                int hp = resultado.getInt("HP");
+                personajes.add(new Guerrero(nombre, hp, nivel)); // fila -> objeto
             }
 
-        }
-    }
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
 
-    // 1. ¿Por qué `List<X> l = new ArrayList<>()` y no `ArrayList<X> l`? →
-    // usas l con una interfaz concreta y creas con clase concreta, asi el resto de
-    // codigo trabaja contra list.
-    // aca tenes polimorfismo en el sentido de que programas contra el contrado de
-    // la variable l
-    // es decir la interfaz de List
+            try {
+                if (conexion != null) {
+                    conexion.close();
+                }
+            } catch (Exception e) {
+                System.out.println(e);
+            }
+        }
+
+    }
+    // - 📜 **Pregunta corta**: ¿cuáles son los 4 pasos para hablar con la base, y
+    // por qué se usa `PreparedStatement` en lugar de `Statement`?
+    // 1 -- Cargar el driver, que esta hecho aca:
+    // Class.forName("org.h2.Driver");
+    // 2 -- es obtener la conexion, que pasa por el get connection de aca:
+    // return DriverManager.getConnection("jdbc:h2:./datos/mazmorra", "sa", "");
+    // 3 -- Ejecutar sentencia
+    // Esto se hace con un statement:
+    // conexion.createStatement() ----> te da un statement que usas
+    // statement.execute
+    // statement.executeUpdate
+    // statement.executeQuery
+    // 4 -- cerrar
+    // basicamente es cerrar la conexcion. Las conexiones son recursos caros y
+    // limitados, la base acepta cierta cantidad maxima
+    // conexion.close();
     //
-    // sin importar la implementacion concreta, en este caso el arrayList;
+    // proxima evolucion:
+    // si esto lo seguis avanzando, te puede pasar que desparrames codigo SQL por
+    // todos lados... y despues? si queres cambiar? tenes un problema!
+    // JDBC ---> desacopla el motor
+    // DAO ---. desacopla la forma de almacenar!!
+    // con una interfaz!
     //
-    // 2. ¿Cuándo `List`, cuándo `Set` y cuándo `Map`? ¿`Map` es una `Collection`? →
-    // map no es una collection! guarda pares y no elementos sueltos, no encaja en
-    // esa interfaz.
-    //
-    // list -> objetos ordenados, acceso por posicion
-    // set -> sin repetir
-    //
-    // 3. ¿Por qué falla el for-each al borrar y el `Iterator` no?
-    // porque el for each no conoce la posicion usa un iteratos por abajo, si removes algo, no le avisa al iterador y en la siguiente iteracion, no funciona 
-    //
-    // 4. **Genéricos (40)**: ¿qué significa `<T extends Combatiente>`? ¿Por qué una
-    // `List<Guerrero>` no es una `List<Personaje>`?
-    // T es cualquier tipo que sea combatiente o hijo de el, podes llamar a los metodos de combatiente
-    //
-    // 5. `Comparable` contra `Comparator`: ¿qué devuelve `compareTo`? →
-    //
-    // 6. **Búsqueda (42)**: ¿qué requisito tiene la búsqueda binaria y por qué es
-    // O(log n)? → [Búsqueda
-    // binaria](apuntes/07-colecciones.md#búsqueda-binaria-olog-n)
 }

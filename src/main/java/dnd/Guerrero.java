@@ -10,6 +10,10 @@ public class Guerrero extends Personaje {
         this.armadura = armadura;
     }
 
+    public Guerrero(String nombre, int hp, int nivel) {
+        super(nombre, hp, nivel);
+    }
+
     public Guerrero(String nombre, int hp, int nivel, int armadura) {
         super(nombre, hp, nivel);
         this.armadura = armadura;

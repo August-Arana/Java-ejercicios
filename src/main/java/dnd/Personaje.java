@@ -97,4 +97,27 @@ public abstract class Personaje {
     public int tirarEstrategia(Dado dado){
        return estrategia.tirar(dado);
     }
+
+    // --- para el DAO: la base necesita leer los datos y conocer el id ---
+    private int id;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public int getNivel() {
+        return nivel;
+    }
 }
